@@ -1,0 +1,4 @@
+What is the average salary across all departments?
+Which department has the highest average performance score?
+Can you plot the distribution of salaries across different departments?
+Who is the highest paid employee and what is their performance score?
