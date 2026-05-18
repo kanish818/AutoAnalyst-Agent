@@ -42,11 +42,12 @@ cd autoanalyst-agent
 
 ### 3️⃣ Configure API Keys  
 Create a `.env` file inside the root folder:  
-GEMINI_API_KEY=your_google_api_key
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=llama-3.3-70b-versatile
 LLM_TIMEOUT_SECONDS=240
 
 
-### 4️⃣ Start the Application  - python -m uvicorn app:app --reload
+### 4️⃣ Start the Application  - uvicorn app:app --host 0.0.0.0 --port 8000 --reload
 
 Now open [**http://localhost:8000/**](http://localhost:8000/) in your browser 🌐  
 

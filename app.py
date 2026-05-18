@@ -5,30 +5,31 @@ import json
 import base64
 import tempfile
 import sys
+import subprocess
+import logging
+import time
+import asyncio
+import importlib.metadata
+import traceback
+import socket
+import platform
+import psutil
+import shutil
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 import io
-import os
-import re
-import json
-import base64
-import tempfile
-import subprocess
-import logging
 from io import BytesIO
 from typing import Dict, Any, List
-from fastapi import FastAPI, UploadFile, File, HTTPException
-from fastapi.responses import JSONResponse
-from fastapi.responses import JSONResponse, HTMLResponse
-from fastapi import FastAPI
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+from datetime import datetime
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse, HTMLResponse, FileResponse, Response
 from dotenv import load_dotenv
 
 import requests
-import pandas as pd
-import matplotlib.pyplot as plt
-import numpy as np
 
 # Optional image conversion
 try:
@@ -749,11 +750,6 @@ def run_agent_safely_unified(llm_input: str, pickle_path: str = None) -> Dict:
         logger.exception("run_agent_safely_unified failed")
         return {"error": str(e)}
 
-
-    
-from fastapi.responses import FileResponse, Response
-import base64, os
-
 # 1×1 transparent PNG fallback (if favicon.ico file not present)
 _FAVICON_FALLBACK_PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO3n+9QAAAAASUVORK5CYII="
@@ -779,29 +775,16 @@ async def analyze_get_info():
 
     })
 
+@app.get("/healthz", include_in_schema=False)
+async def healthz():
+    """Lightweight health check with no external dependency calls."""
+    return {"status": "ok"}
+
 
 
 # -----------------------------
 # System Diagnostics
 # -----------------------------
-# ---- Add these imports near other imports at top of app.py ----
-import asyncio
-import httpx
-import importlib.metadata
-import traceback
-from concurrent.futures import ThreadPoolExecutor
-from functools import partial
-from datetime import datetime, timedelta
-import socket
-import platform
-import psutil
-import shutil
-import tempfile
-import os
-import time 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse, HTMLResponse    
-
 # ---- Configuration for diagnostics (tweak as needed) ----
 DIAG_NETWORK_TARGETS = {
     "Groq API": "https://api.groq.com",
@@ -1065,4 +1048,3 @@ async def diagnose(full: bool = Query(False, description="If true, run extended 
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", 8000)))
-
